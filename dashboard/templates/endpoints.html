@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Endpoints - SafeMode{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>💻 Endpoint Status</h1>
+        <p class="subtitle">Monitor agent installations across your organization</p>
+    </div>
+
+    <div class="section">
+        <div class="section-header">
+            <h2>All Endpoints</h2>
+            <span class="badge">{{ endpoints|length }} total</span>
+        </div>
+
+        <div class="table-container">
+            {% if endpoints %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Hostname</th>
+                        <th>Version</th>
+                        <th>Company</th>
+                        <th>Last Seen</th>
+                        <th>Uptime</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for endpoint in endpoints %}
+                    <tr>
+                        <td>
+                            {% if endpoint.is_active() %}
+                            <span class="status-indicator status-active" title="Active">🟢</span>
+                            {% else %}
+                            <span class="status-indicator status-offline" title="Offline">🔴</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ endpoint.hostname }}</strong></td>
+                        <td><code>{{ endpoint.version }}</code></td>
+                        <td>{{ endpoint.company.name if endpoint.company else 'N/A' }}</td>
+                        <td class="text-muted">{{ endpoint.last_seen|timeago }}</td>
+                        <td class="text-muted">
+                            {% if endpoint.created_at %}
+                            Since {{ endpoint.created_at.strftime('%Y-%m-%d') }}
+                            {% else %}
+                            N/A
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="POST" action="{{ url_for('admin_delete_endpoint', endpoint_id=endpoint.id) }}"
+                                onsubmit="return confirm('Are you sure you want to decommission this endpoint? This will remove all its history.')">
+                                <button type="submit" class="btn btn-sm btn-danger">🗑️ Decommission</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">💻</div>
+                <h3>No Endpoints</h3>
+                <p>Install the SafeMode agent to start monitoring endpoints.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

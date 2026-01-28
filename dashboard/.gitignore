@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.venv
+venv/
+ENV/
+
+# Flask/Environment
+.env
+instance/
+.flaskenv
+
+# Database
+*.db
+safemode.db
+
+# OS
+.DS_Store
+Thumbs.db

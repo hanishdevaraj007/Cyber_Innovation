@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Alert Details - SafeMode{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div style="display: flex; align-items: center; gap: var(--spacing-md);">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary btn-sm">← Back</a>
+            <h1>Alert Investigation</h1>
+        </div>
+        <div>
+            <span class="badge badge-{{ 'danger' if alert.level == 'critical' else 'warning' }}"
+                style="padding: 6px 16px; font-size: var(--font-size-sm);">
+                {{ alert.level.upper() }} DETECTION
+            </span>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-3">
+        <!-- Detection Details -->
+        <div class="card col-span-2" style="grid-column: span 2;">
+            <div class="card-header">
+                <h3 class="card-title">Threat Signature</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-xl">
+                    <h4 class="text-sm text-muted mb-xs uppercase">Process Information</h4>
+                    <p
+                        style="font-size: var(--font-size-2xl); font-family: var(--font-mono); color: var(--accent-red);">
+                        {{ alert.process_name }}
+                    </p>
+                    <div
+                        style="padding: var(--spacing-md); background: var(--primary-700); border-radius: var(--border-radius-md);">
+                        <p class="mb-0"><strong>Status:</strong>
+                            {% if alert.killed %}
+                            <span class="text-success">Automatically Terminated</span>
+                            {% else %}
+                            <span class="text-danger">Active (Manual Action Required)</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mb-xl">
+                    <h4 class="text-sm text-muted mb-xs uppercase">Accessed Honeypot Files</h4>
+                    {% if alert.honeypot_files %}
+                    <ul style="list-style: none; padding: 0;">
+                        {% set files = alert.honeypot_files.split(',') %}
+                        {% for file in files %}
+                        <li
+                            style="padding: var(--spacing-sm); border-bottom: 1px solid var(--primary-700); display: flex; align-items: center; gap: var(--spacing-md);">
+                            <span class="text-danger">✗</span>
+                            <code>{{ file.strip() }}</code>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <p class="text-muted">No specific honeypot file access recorded.</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <h4 class="text-sm text-muted mb-xs uppercase">System Message</h4>
+                    <p>{{ alert.message }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metadata & Actions -->
+        <div>
+            <div class="card mb-lg">
+                <div class="card-header">
+                    <h3 class="card-title">Metadata</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-md">
+                        <label class="text-xs text-muted block mb-xs">Timestamp</label>
+                        <p class="text-sm">{{ alert.timestamp.strftime('%Y-%m-%d %H:%M:%S UTC') }}</p>
+                    </div>
+                    <div class="mb-md">
+                        <label class="text-xs text-muted block mb-xs">Endpoint</label>
+                        <p class="text-sm"><strong>{{ alert.endpoint.hostname if alert.endpoint else 'Unknown'
+                                }}</strong></p>
+                    </div>
+                    <div class="mb-md">
+                        <label class="text-xs text-muted block mb-xs">Company</label>
+                        <p class="text-sm">{{ alert.company.name }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Response Actions</h3>
+                </div>
+                <div class="card-body">
+                    {% if not alert.acknowledged %}
+                    <button class="btn btn-primary btn-block mb-md">Acknowledge Alert</button>
+                    {% else %}
+                    <div class="text-center py-md"
+                        style="background: rgba(16, 185, 129, 0.1); border-radius: var(--border-radius-md);">
+                        <p class="text-success mb-0">✓ Acknowledged</p>
+                    </div>
+                    {% endif %}
+                    <button class="btn btn-secondary btn-block">Download Security Report</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .uppercase {
+        text-transform: uppercase;
+    }
+
+    .text-xs {
+        font-size: var(--font-size-xs);
+    }
+
+    .block {
+        display: block;
+    }
+
+    .py-md {
+        padding-top: var(--spacing-md);
+        padding-bottom: var(--spacing-md);
+    }
+
+    .mb-0 {
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Log - SafeMode{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1>Audit Trail</h1>
+            <p class="text-muted">System activity and security compliance log</p>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-xl">
+        <form method="GET" action="{{ url_for('audit') }}" class="grid grid-cols-4"
+            style="gap: var(--spacing-md); align-items: flex-end;">
+            <div class="form-group mb-0">
+                <label>Action Type</label>
+                <select name="action" class="form-control">
+                    <option value="">All Actions</option>
+                    {% for action in actions %}
+                    <option value="{{ action }}" {% if request.args.get('action')==action %}selected{% endif %}>
+                        {{ action.replace('_', ' ').title() }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group mb-0">
+                <label>User</label>
+                <select name="user_id" class="form-control">
+                    <option value="">All Users</option>
+                    {% for u in users %}
+                    <option value="{{ u.id }}" {% if request.args.get('user_id')==u.id|string %}selected{% endif %}>
+                        {{ u.email }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="mb-0">
+                <button type="submit" class="btn btn-primary">Filter Logs</button>
+                <a href="{{ url_for('audit') }}" class="btn btn-secondary">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Audit Table -->
+    <div class="card">
+        {% if logs %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Timestamp (UTC)</th>
+                    <th>User</th>
+                    <th>Action</th>
+                    <th>Resource</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="text-muted" style="white-space: nowrap;">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S')
+                        }}</td>
+                    <td>
+                        <strong>{{ log.user.email if log.user else 'System' }}</strong>
+                        {% if log.user and log.user.role == 'super_admin' %}
+                        <span class="badge badge-info" style="font-size: 0.6rem; padding: 1px 4px;">SA</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span
+                            class="badge badge-{{ 'success' if 'create' in log.action or 'login' in log.action else 'warning' }}">
+                            {{ log.action.replace('_', ' ').upper() }}
+                        </span>
+                    </td>
+                    <td class="text-muted">{{ log.resource_type or '-' }} ({{ log.resource_id or '-' }})</td>
+                    <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                        {{ log.details or '-' }}
+                    </td>
+                    <td class="text-mono">{{ log.ip_address or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="text-center py-xl">
+            <p class="text-muted">No audit logs found matching your criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .text-mono {
+        font-family: var(--font-mono);
+        font-size: var(--font-size-xs);
+        color: var(--primary-400);
+    }
+
+    .mb-0 {
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - SafeMode{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1>User Management</h1>
+            <p class="text-muted">Manage platform and company administrators</p>
+        </div>
+        <button class="btn btn-primary" onclick="showAddUserModal()">
+            + Add New User
+        </button>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">All Users</h3>
+            <p class="card-subtitle">{{ users|length }} user(s) found</p>
+        </div>
+
+        <table class="table" id="users-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Company</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr data-role="{{ u.role }}" data-company="{{ u.company_id or '' }}" data-email="{{ u.email.lower() }}">
+                    <td>
+                        <div class="user-cell">
+                            <strong>{{ u.email }}</strong>
+                            <span class="text-muted text-xs block">Created: {{ u.created_at.strftime('%Y-%m-%d') if
+                                u.created_at else 'N/A' }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge badge-secondary role-badge">
+                            {{ u.role.split('_')|join(' ')|upper }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if u.company %}
+                        {{ u.company.name }}
+                        {% else %}
+                        <span class="text-muted">Platform</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="text-success text-sm">Active</span>
+                        {% else %}
+                        <span class="text-danger text-sm">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="flex gap-sm">
+                            <button class="btn btn-secondary btn-sm"
+                                onclick="editUser({{ u.id }}, '{{ u.email }}', '{{ u.role }}', {{ u.company_id or 'null' }}, {{ u.is_active|tojson }})">
+                                Edit
+                            </button>
+                            {% if u.id != session.user_id %}
+                            <form method="POST" action="{{ url_for('admin_delete_user', user_id=u.id) }}"
+                                onsubmit="return confirm('Deactivate {{ u.email }}?')">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="add-user-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-close" onclick="closeAddUserModal()">&times;</span>
+            <h2>Add New User</h2>
+        </div>
+        <form method="POST" action="{{ url_for('admin_add_user') }}">
+            <div class="form-group">
+                <label for="email">Email Address *</label>
+                <input type="email" id="email" name="email" class="form-control" required
+                    placeholder="admin@company.com">
+            </div>
+            <div class="form-group">
+                <label for="password">Password *</label>
+                <input type="password" id="password" name="password" class="form-control" required
+                    placeholder="Min 8 characters" minlength="8">
+            </div>
+            <div class="form-group">
+                <label for="role">Role *</label>
+                <select id="role" name="role" class="form-control" onchange="toggleCompanyField()" required>
+                    <option value="company_admin" selected>Company Admin</option>
+                    <option value="company_responder">Company Responder</option>
+                    <option value="company_viewer">Company Viewer</option>
+                    <option value="super_admin">Super Admin</option>
+                </select>
+            </div>
+            <div class="form-group" id="company-field">
+                <label for="company_id">Company *</label>
+                <select id="company_id" name="company_id" class="form-control" required>
+                    <option value="">Select Company</option>
+                    {% for company in companies %}
+                    <option value="{{ company.id }}">{{ company.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">Create User</button>
+                <button type="button" class="btn btn-secondary" onclick="closeAddUserModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit User Modal -->
+<div id="edit-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span class="modal-close" onclick="closeEditModal()">&times;</span>
+            <h2>Edit User</h2>
+        </div>
+        <form method="POST" id="edit-form" action="">
+            <div class="form-group">
+                <label for="edit-email">Email</label>
+                <input type="email" id="edit-email" class="form-control" readonly style="opacity: 0.6;">
+            </div>
+            <div class="form-group">
+                <label for="edit-password">New Password (optional)</label>
+                <input type="password" id="edit-password" name="password" class="form-control"
+                    placeholder="Leave blank to keep current" minlength="8">
+            </div>
+            <div class="form-group">
+                <label for="edit-role">Role</label>
+                <select id="edit-role" name="role" class="form-control" onchange="toggleEditCompanyField()" required>
+                    <option value="company_admin">Company Admin</option>
+                    <option value="company_responder">Company Responder</option>
+                    <option value="company_viewer">Company Viewer</option>
+                    <option value="super_admin">Super Admin</option>
+                </select>
+            </div>
+            <div class="form-group" id="edit-company-field">
+                <label for="edit-company_id">Company</label>
+                <select id="edit-company_id" name="company_id" class="form-control">
+                    <option value="">Select Company</option>
+                    {% for company in companies %}
+                    <option value="{{ company.id }}">{{ company.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="flex items-center gap-sm">
+                    <input type="checkbox" id="edit-is_active" name="is_active" value="1">
+                    Account Active
+                </label>
+            </div>
+            <div class="modal-actions">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+                <button type="button" class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/admin_users.js') }}"></script>
+
+<style>
+    .role-badge {
+        font-family: var(--font-mono);
+        letter-spacing: 0.05em;
+        font-size: var(--font-size-xs);
+    }
+
+    .user-cell {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Modal Styles (Shared with platform dashboard) */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal.active {
+        display: flex;
+    }
+
+    .modal-content {
+        background-color: var(--color-bg-elevated);
+        padding: var(--spacing-2xl);
+        border-radius: var(--border-radius-lg);
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+        margin-bottom: var(--spacing-lg);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        color: var(--color-text-primary);
+    }
+
+    .modal-close {
+        font-size: 28px;
+        font-weight: bold;
+        color: var(--color-text-muted);
+        cursor: pointer;
+        line-height: 20px;
+    }
+
+    .modal-close:hover {
+        color: var(--color-text-primary);
+    }
+
+    .form-group {
+        margin-bottom: var(--spacing-md);
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: var(--spacing-sm);
+        color: var(--color-text-primary);
+        font-weight: 500;
+    }
+
+    .form-group input,
+    .form-group select {
+        width: 100%;
+        padding: var(--spacing-md);
+        border: 1px solid var(--color-border);
+        border-radius: var(--border-radius-md);
+        background-color: var(--color-bg);
+        color: var(--color-text-primary);
+        font-size: var(--font-size-md);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: var(--color-primary);
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: var(--spacing-md);
+        margin-top: var(--spacing-lg);
+    }
+</style>
+
+<script>
+    function showAddUserModal() {
+        document.getElementById('add-user-modal').classList.add('active');
+    }
+
+    function closeAddUserModal() {
+        document.getElementById('add-user-modal').classList.remove('active');
+    }
+
+    // Wrap the existing editUser function to use the new modal visibility
+    const originalEditUser = editUser;
+    editUser = function (userId, email, role, companyId, isActive) {
+        originalEditUser(userId, email, role, companyId, isActive);
+        document.getElementById('edit-modal').classList.add('active');
+    };
+
+    const originalCloseEditModal = closeEditModal;
+    closeEditModal = function () {
+        originalCloseEditModal();
+        document.getElementById('edit-modal').classList.remove('active');
+    };
+
+    // Outside click for both modals
+    window.onclick = function (event) {
+        const addUserModal = document.getElementById('add-user-modal');
+        const editModal = document.getElementById('edit-modal');
+        if (event.target === addUserModal) closeAddUserModal();
+        if (event.target === editModal) closeEditModal();
+    }
+</script>
+{% endblock %}

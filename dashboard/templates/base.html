@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SafeMode{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- Navigation -->
+    {% if session.user_id %}
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <span>SafeMode</span>
+            <span class="version">v1.0</span>
+        </div>
+
+        <div class="navbar-menu">
+            {% if session.role == 'super_admin' %}
+            <a href="{{ url_for('platform_dashboard') }}"
+                class="nav-link {% if request.endpoint == 'platform_dashboard' %}active{% endif %}">
+                Platform
+            </a>
+            {% else %}
+            <a href="{{ url_for('dashboard') }}"
+                class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                Dashboard
+            </a>
+            {% endif %}
+
+            {% if session.role in ['super_admin', 'company_admin'] %}
+            <a href="{{ url_for('admin_users') }}"
+                class="nav-link {% if request.endpoint == 'admin_users' %}active{% endif %}">
+                Users
+            </a>
+            {% endif %}
+
+            <a href="{{ url_for('endpoints') }}"
+                class="nav-link {% if request.endpoint == 'endpoints' %}active{% endif %}">
+                Endpoints
+            </a>
+
+            {% if session.role in ['super_admin', 'company_admin'] %}
+            <a href="{{ url_for('audit') }}" class="nav-link {% if request.endpoint == 'audit' %}active{% endif %}">
+                Audit Log
+            </a>
+            {% endif %}
+
+            <div class="nav-user">
+                <span class="user-email">{{ session.get('email', 'Unknown') }}</span>
+                <span class="user-role">({{ session.get('role', 'Unknown') }})</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-logout">Logout</a>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+            {{ message }}
+            <button class="flash-close" onclick="this.parentElement.remove()">×</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2026 SafeMode Enterprise - Ransomware Protection Platform</p>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

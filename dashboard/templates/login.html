@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Login - SafeMode{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-box">
+        <div class="login-header">
+            <h1>SafeMode</h1>
+            <p>Ransomware Protection Platform</p>
+        </div>
+
+        <form method="POST" class="login-form">
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" 
+                       id="email" 
+                       name="email" 
+                       class="form-control" 
+                       placeholder="user@company.com"
+                       required 
+                       autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" 
+                       id="password" 
+                       name="password" 
+                       class="form-control" 
+                       placeholder="Enter your password"
+                       required>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                Sign In
+            </button>
+        </form>
+
+        <div class="login-footer">
+            <p class="text-muted">
+                <strong>Development Credentials</strong><br>
+                Super Admin: admin@safemode.com / admin123<br>
+                Company Admin: admin@acme.com / password123
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Login-specific styles */
+    .login-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        background-color: var(--primary-900);
+        padding: var(--spacing-xl);
+    }
+
+    .login-box {
+        background-color: var(--primary-800);
+        border: 1px solid var(--primary-700);
+        border-radius: var(--border-radius-lg);
+        padding: var(--spacing-2xl);
+        width: 100%;
+        max-width: 420px;
+        box-shadow: var(--shadow-xl);
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: var(--spacing-2xl);
+        padding-bottom: var(--spacing-xl);
+        border-bottom: 1px solid var(--primary-700);
+    }
+
+    .login-header h1 {
+        margin: 0 0 var(--spacing-sm) 0;
+        color: var(--primary-50);
+        font-size: var(--font-size-3xl);
+        font-weight: 700;
+        letter-spacing: -0.5px;
+    }
+
+    .login-header p {
+        margin: 0;
+        color: var(--primary-400);
+        font-size: var(--font-size-base);
+    }
+
+    .login-form {
+        margin-bottom: var(--spacing-xl);
+    }
+
+    .login-footer {
+        text-align: center;
+        padding-top: var(--spacing-xl);
+        border-top: 1px solid var(--primary-700);
+    }
+
+    .login-footer .text-muted {
+        font-size: var(--font-size-sm);
+        line-height: 1.8;
+    }
+
+    /* Remove footer on login page */
+    .footer {
+        display: none;
+    }
+</style>
+{% endblock %}

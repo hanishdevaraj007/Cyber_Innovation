@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - SafeMode{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="page-header">
+        <div>
+            <h1>Security Overview</h1>
+            <p class="text-muted">Real-time ransomware protection for {{ user.company.name if user.company else 'your
+                organization' }}</p>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-4 mb-xl">
+        <div class="stat-card">
+            <div class="stat-label">Total Alerts</div>
+            <div class="stat-value">{{ total_alerts }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Critical Alerts</div>
+            <div class="stat-value {% if critical_alerts > 0 %}text-danger{% endif %}">{{ critical_alerts }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Protected Endpoints</div>
+            <div class="stat-value">{{ total_endpoints }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Status</div>
+            <div class="stat-value text-success">Active</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-3">
+        <!-- Alerts Table -->
+        <div class="card col-span-2" style="grid-column: span 2;">
+            <div class="card-header">
+                <h3 class="card-title">Recent Detections</h3>
+            </div>
+            <div class="card-body">
+                {% if alerts %}
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Level</th>
+                            <th>Process</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                        <tr>
+                            <td class="text-muted">{{ alert.timestamp.strftime('%H:%M:%S') }}</td>
+                            <td>
+                                <span class="badge badge-{{ 'danger' if alert.level == 'critical' else 'warning' }}">
+                                    {{ alert.level }}
+                                </span>
+                            </td>
+                            <td><code>{{ alert.process_name }}</code></td>
+                            <td>
+                                {% if alert.killed %}
+                                <span class="text-success">Blocked</span>
+                                {% else %}
+                                <span class="text-danger">Escalated</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="#" class="btn btn-secondary btn-sm">View Details</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <div class="text-center py-xl">
+                    <p class="text-muted">No security alerts detected. Your environment is secure.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- System Status sidebar -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Endpoint Health</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-lg">
+                    <div class="flex justify-between mb-xs">
+                        <span class="text-sm">Active Agents</span>
+                        <span class="text-sm font-bold">{{ active_endpoints }}/{{ total_endpoints }}</span>
+                    </div>
+                    <div
+                        style="width: 100%; height: 8px; background: var(--primary-700); border-radius: 4px; overflow: hidden;">
+                        <div
+                            style="width: {{ (active_endpoints/total_endpoints*100) if total_endpoints > 0 else 0 }}%; height: 100%; background: var(--color-success);">
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="mb-md"
+                    style="font-size: var(--font-size-sm); text-transform: uppercase; color: var(--primary-400);">
+                    Connection Status</h4>
+                <ul style="list-style: none; padding: 0;">
+                    <li
+                        style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-sm); font-size: var(--font-size-sm);">
+                        <span>Security Cloud</span>
+                        <span class="text-success">Online</span>
+                    </li>
+                    <li
+                        style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-sm); font-size: var(--font-size-sm);">
+                        <span>Alert Service</span>
+                        <span class="text-success">Active</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .col-span-2 {
+        grid-column: span 2;
+    }
+
+    .flex {
+        display: flex;
+    }
+
+    .justify-between {
+        justify-content: space-between;
+    }
+
+    .font-bold {
+        font-weight: 700;
+    }
+
+    .text-sm {
+        font-size: var(--font-size-sm);
+    }
+
+    .py-xl {
+        padding-top: var(--spacing-xl);
+        padding-bottom: var(--spacing-xl);
+    }
+
+    .btn-sm {
+        padding: 4px 10px;
+        font-size: var(--font-size-xs);
+    }
+</style>
+{% endblock %}

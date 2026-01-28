@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Companies - SafeMode{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>🏢 Company Management</h1>
+        <p class="subtitle">Manage tenant companies and API keys</p>
+    </div>
+
+    <!-- Add Company Form -->
+    <div class="section">
+        <div class="section-header">
+            <h2>Add New Company</h2>
+        </div>
+
+        <form method="POST" action="{{ url_for('add_company') }}" class="form-inline">
+            <div class="form-group">
+                <input type="text" name="name" class="form-control" placeholder="Company Name" required>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                ➕ Add Company
+            </button>
+        </form>
+    </div>
+
+    <!-- Companies List -->
+    <div class="section">
+        <div class="section-header">
+            <h2>All Companies</h2>
+            <span class="badge">{{ companies|length }} total</span>
+        </div>
+
+        <div class="table-container">
+            {% if companies %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Company Name</th>
+                        <th>API Key</th>
+                        <th>Endpoints</th>
+                        <th>Alerts</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for company in companies %}
+                    <tr>
+                        <td>{{ company.id }}</td>
+                        <td><strong>{{ company.name }}</strong></td>
+                        <td>
+                            <code class="api-key" id="api-key-{{ company.id }}">{{ company.api_key[:16] }}...</code>
+                            <button class="btn-icon" onclick="copyApiKey('{{ company.api_key }}')"
+                                title="Copy full API key">
+                                📋
+                            </button>
+                        </td>
+                        <td>
+                            <span class="badge badge-info">{{ company.endpoints_count }}</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-warning">{{ company.alerts_count }}</span>
+                        </td>
+                        <td class="text-muted">{{ company.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('delete_company', company_id=company.id) }}"
+                                style="display: inline;"
+                                onsubmit="return confirm('Delete {{ company.name }}? This will delete all associated data.')">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🏢</div>
+                <h3>No Companies</h3>
+                <p>Add your first company to get started.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyApiKey(apiKey) {
+        navigator.clipboard.writeText(apiKey).then(() => {
+            alert('API key copied to clipboard!');
+        });
+    }
+</script>
+{% endblock %}
