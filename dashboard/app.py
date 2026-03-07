@@ -5,10 +5,12 @@ Flask application with authentication, real-time alerts, and multi-tenant suppor
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, Response
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import json
 import time
+import os
 from functools import wraps
+from sqlalchemy import func
 
 from config import get_config
 from models import db, init_db, User, Company, Alert, Endpoint, generate_api_key
@@ -119,6 +121,13 @@ def get_current_user():
     if 'user_id' in session:
         return User.query.get(session['user_id'])
     return None
+
+
+# Context processor to make current_user available in all templates
+@app.context_processor
+def inject_current_user():
+    """Inject current_user into all templates"""
+    return dict(current_user=get_current_user())
 
 
 def log_audit_action(action, resource_type=None, resource_id=None, details=None):

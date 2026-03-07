@@ -72,7 +72,7 @@ WHITELISTED_PROCESSES = [
 DASHBOARD_URL = os.environ.get("DASHBOARD_URL", "http://localhost:5000/api/alert")
 
 # Company API key (set during agent registration)
-COMPANY_API_KEY = os.environ.get("COMPANY_API_KEY", "")
+COMPANY_API_KEY = os.environ.get("COMPANY_API_KEY", "odmVNxDM_uWoL4FXPV3i-zspwhzTuR5TPbDNxzRLjas")
 
 # Company ID
 COMPANY_ID = int(os.environ.get("COMPANY_ID", "1"))

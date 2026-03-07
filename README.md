@@ -50,7 +50,7 @@ pip install -r requirements.txt
 python app.py
 
 # 2. Install Agent on Endpoint (separate terminal)
-cd ../agent
+cd agent
 pip install -r requirements.txt
 python agent.py
 
